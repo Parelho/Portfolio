@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: src/my-app
+        working-directory: my-app
     steps:
       - uses: actions/checkout@v6
         with:
@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: "22.23.2"
           cache: npm
-          cache-dependency-path: src/my-app/package-lock.json
+          cache-dependency-path: my-app/package-lock.json
       - name: Verify build tool versions
         run: |
           node --version
@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           if [[ ! -s dist/index.html ]]; then
-            echo "::error::Vite did not produce src/my-app/dist/index.html."
+            echo "::error::Vite did not produce my-app/dist/index.html."
             exit 1
           fi
           tar -czf "$GITHUB_WORKSPACE/portfolio.tar.gz" -C dist .
