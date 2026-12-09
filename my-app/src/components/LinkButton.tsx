@@ -1,4 +1,11 @@
-export function LinkButton({ href, children }) {
+import type { ReactNode } from "react";
+
+type LinkButtonProps = {
+  href: string;
+  children: ReactNode;
+};
+
+export function LinkButton({ href, children }: LinkButtonProps) {
   return (
     <a
       href={href}
