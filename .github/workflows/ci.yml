@@ -1,0 +1,159 @@
+name: Portfolio CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/my-app
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.23.2"
+          cache: npm
+          cache-dependency-path: src/my-app/package-lock.json
+      - name: Verify build tool versions
+        run: |
+          node --version
+          npm_version=$(npm --version)
+          echo "npm $npm_version"
+          if [ "$npm_version" != "10.9.8" ]; then
+            echo "::error::Expected npm 10.9.8, the npm version bundled with Node 22.23.2."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Package the static build
+        shell: bash
+        run: |
+          if [[ ! -s dist/index.html ]]; then
+            echo "::error::Vite did not produce src/my-app/dist/index.html."
+            exit 1
+          fi
+          tar -czf "$GITHUB_WORKSPACE/portfolio.tar.gz" -C dist .
+      - name: Keep the build for deployment
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: portfolio-build
+          path: portfolio.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      id-token: write
+    env:
+      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+      DEPLOY_BUCKET: ${{ vars.DEPLOY_BUCKET }}
+      AWS_PAGER: ""
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: portfolio-build
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      - name: Deploy to EC2 and check the site
+        shell: bash
+        run: |
+          set -u
+          : "${DEPLOY_BUCKET:?Set the DEPLOY_BUCKET repository variable}"
+          : "${EC2_INSTANCE_ID:?Set the EC2_INSTANCE_ID repository variable}"
+          key="portfolio/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
+          aws s3api put-object --bucket "$DEPLOY_BUCKET" --key "$key" \
+            --body portfolio.tar.gz > /dev/null
+
+          remote_script=$(
+            printf '#!/bin/bash\nset -euo pipefail\nbucket=%q\nkey=%q\nregion=%q\n' \
+              "$DEPLOY_BUCKET" "$key" "$AWS_REGION"
+            cat <<'DEPLOY'
+          site_root=/var/www/portfolio
+          mkdir -p "$site_root/releases"
+          exec 9>"$site_root/deploy.lock"
+          flock -w 30 9
+
+          work_dir=$(mktemp -d)
+          trap 'rm -rf -- "$work_dir"' EXIT
+          aws s3api get-object --bucket "$bucket" --key "$key" --region "$region" \
+            "$work_dir/portfolio.tar.gz" > /dev/null
+
+          release_dir=$(mktemp -d "$site_root/releases/release.XXXXXXXX")
+          chmod 0755 "$release_dir"
+          tar -xzf "$work_dir/portfolio.tar.gz" --no-same-owner --no-same-permissions -C "$release_dir"
+          test -s "$release_dir/index.html"
+
+          previous_release=$(readlink "$site_root/current" || true)
+          next_link="$site_root/.${release_dir##*/}"
+          ln -s "$release_dir" "$next_link"
+          mv -Tf "$next_link" "$site_root/current"
+
+          if ! curl -fsS --max-time 10 -H 'Host: portfolio.localhost' http://127.0.0.1/ \
+              -o "$work_dir/served.html" || ! cmp -s "$release_dir/index.html" "$work_dir/served.html"; then
+            if [[ -n "$previous_release" ]]; then
+              ln -s "$previous_release" "$next_link"
+              mv -Tf "$next_link" "$site_root/current"
+            else
+              rm -- "$site_root/current"
+            fi
+            echo "Nginx did not serve the new index.html. Check the portfolio Nginx configuration." >&2
+            exit 1
+          fi
+          echo "Nginx is serving $release_dir"
+          DEPLOY
+          )
+
+          parameters=$(jq -cn --arg script "$remote_script" \
+            '{commands: [$script], executionTimeout: ["120"]}')
+          command_id=$(aws ssm send-command --document-name AWS-RunShellScript \
+            --instance-ids "$EC2_INSTANCE_ID" --timeout-seconds 90 \
+            --parameters "$parameters" --query 'Command.CommandId' --output text)
+          echo "Systems Manager command ID is $command_id"
+
+          for attempt in {1..42}; do
+            if response=$(aws ssm get-command-invocation --command-id "$command_id" \
+                --instance-id "$EC2_INSTANCE_ID" --output json 2>"$RUNNER_TEMP/ssm-error"); then
+              status=$(jq -r '.Status' <<< "$response")
+              case "$status" in
+                Pending|InProgress|Delayed|Cancelling)
+                  ;;
+                *)
+                  jq -r '.Status, .StatusDetails, .StandardOutputContent' <<< "$response"
+                  jq -r '.StandardErrorContent' <<< "$response" >&2
+                  test "$status" = Success
+                  exit
+                  ;;
+              esac
+            elif ! grep -q 'InvocationDoesNotExist' "$RUNNER_TEMP/ssm-error"; then
+              cat "$RUNNER_TEMP/ssm-error" >&2
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "::error::Timed out waiting for Systems Manager command $command_id."
+          exit 1
