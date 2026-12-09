@@ -1,11 +1,10 @@
 import './App.css'
+import Home from './features/home/Home'
 
 function App() {
   return (
     <>
-      <div className="text-blue-600">
-        A
-      </div>
+      <Home></Home>
     </>
   )
 }
