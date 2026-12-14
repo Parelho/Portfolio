@@ -61,7 +61,10 @@ jobs:
           fi
       - run: npm ci
       - run: npm run lint
-      - run: npm run build
+      - name: Build portfolio
+        run: npm run build
+        env: 
+          VITE_FORMSPREE_FORM_ID: ${{ vars.VITE_FORMSPREE_FORM_ID }}
       - name: Package the static build
         shell: bash
         run: |
