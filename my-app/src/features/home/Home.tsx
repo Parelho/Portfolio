@@ -5,6 +5,7 @@ import BirdsModule from "vanta/dist/vanta.birds.min";
 import { LinkButton } from "../../components/LinkButton";
 import linkedinLogo from "../../assets/linkedinLogo.svg";
 import githubLogo from "../../assets/logoGitHub.svg";
+import { portfolioBackground } from "../../theme";
 
 const BIRDS =
   typeof BirdsModule === "function"
@@ -39,7 +40,7 @@ function Home() {
         scaleMobile: 1,
 
         // Colors
-        backgroundColor: 0xf0f0f,
+        backgroundColor: Number.parseInt(portfolioBackground.slice(1), 16),
         backgroundAlpha: 1,
         color1: 0x3b5d89,
         color2: 0x00d1ff,
@@ -64,7 +65,7 @@ function Home() {
   }, []);
 
   return (
-    <div className="relative isolate min-h-dvh w-full overflow-hidden bg-[#07192f]">
+    <div className="relative isolate min-h-dvh w-full overflow-hidden">
 
       {/* Animated background */}
       <div
@@ -74,11 +75,11 @@ function Home() {
       />
 
       {/* Foreground */}
-      <div className="relative z-10 flex min-h-dvh flex-col justify-center px-6 py-12 text-white sm:px-12 md:px-20 lg:px-30">
+      <div className="relative z-10 flex min-h-dvh flex-col justify-center px-6 py-24 sm:px-12 md:px-20 lg:px-30">
 
-        <p className="text-4xl font-bold sm:text-5xl md:text-6xl">
+        <h1 className="text-4xl font-bold sm:text-5xl md:text-6xl">
           Vinícius Parelho
-        </p>
+        </h1>
 
         <p className="mt-2 text-lg sm:text-xl md:text-2xl">
           DESENVOLVEDOR DE SOFTWARE

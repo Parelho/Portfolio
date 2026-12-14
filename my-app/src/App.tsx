@@ -1,12 +1,48 @@
-import './App.css'
-import Home from './features/home/Home'
+import { lazy, Suspense } from "react";
+import { matchPath, Navigate, Route, Routes, useLocation } from "react-router";
+import "./App.css";
+import GooeyNav from "./components/GooeyNav/GooeyNav";
+import About from "./features/about/About";
+import Projects from "./features/projects/Projects";
+import { portfolioBackground } from "./theme";
+
+const Home = lazy(() => import("./features/home/Home"));
+
+const pages = [
+  { href: "/", label: "Início", Component: Home },
+  { href: "/sobre", label: "Sobre", Component: About },
+  { href: "/projetos", label: "Projetos", Component: Projects },
+];
 
 function App() {
+  const { pathname } = useLocation();
+  const activeIndex = pages.findIndex(({ href }) => matchPath(href, pathname));
+
   return (
-    <>
-      <Home></Home>
-    </>
-  )
+    <div
+      className="relative isolate min-h-dvh overflow-x-clip text-white"
+      style={{ backgroundColor: portfolioBackground }}
+    >
+      <header className="absolute inset-x-0 top-0 z-20 flex justify-center px-4 pt-5 sm:pt-8">
+        <GooeyNav
+          items={pages}
+          activeIndex={activeIndex}
+          color="#e5f7ff"
+          colors={["#e5f7ff", "#87dbff", "#53b8ef"]}
+        />
+      </header>
+      <main>
+        <Suspense fallback={null}>
+          <Routes>
+            {pages.map(({ href, Component }) => (
+              <Route key={href} path={href} element={<Component />} />
+            ))}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
