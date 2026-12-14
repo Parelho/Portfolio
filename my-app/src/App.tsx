@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { matchPath, Navigate, Route, Routes, useLocation } from "react-router";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { matchPath, Navigate, Route, Routes, useLocation, useNavigationType } from "react-router";
 import "./App.css";
 import GooeyNav from "./components/GooeyNav/GooeyNav";
 import About from "./features/about/About";
@@ -16,7 +16,12 @@ const pages = [
 
 function App() {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
   const activeIndex = pages.findIndex(({ href }) => matchPath(href, pathname));
+
+  useLayoutEffect(() => {
+    if (navigationType === "PUSH") window.scrollTo(0, 0);
+  }, [navigationType, pathname]);
 
   return (
     <div
