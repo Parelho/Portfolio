@@ -6,10 +6,9 @@ export default function About() {
       <div className="max-w-3xl">
         <h1 className="text-4xl font-bold sm:text-5xl">Sobre</h1>
         <p className="mt-7 text-xl leading-relaxed sm:text-2xl">
-          Sou Vinícius Parelho, desenvolvedor de software. Minha trajetória em
-          Ciência da Computação no Instituto Mauá de Tecnologia me levou a
-          trabalhar com sistemas embarcados, ciência de dados e visão
-          computacional.
+          Sou Vinícius Parelho, desenvolvedor de software e bacharel em Ciência da
+          Computação pelo Instituto Mauá de Tecnologia. Trabalho com sistemas
+          embarcados, ciência de dados e visão computacional.
         </p>
         <div className="mt-6 space-y-5 text-base leading-relaxed text-neutral-300 sm:text-lg">
           <p>
