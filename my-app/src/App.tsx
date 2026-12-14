@@ -7,11 +7,13 @@ import Projects from "./features/projects/Projects";
 import { portfolioBackground } from "./theme";
 
 const Home = lazy(() => import("./features/home/Home"));
+const Skills = lazy(() => import("./features/skills/Skills"))
 
 const pages = [
   { href: "/", label: "Início", Component: Home },
   { href: "/sobre", label: "Sobre", Component: About },
   { href: "/projetos", label: "Projetos", Component: Projects },
+  { href: "/skills", label: "Skills", Component: Skills },
 ];
 
 function App() {
@@ -32,6 +34,7 @@ function App() {
         <GooeyNav
           items={pages}
           activeIndex={activeIndex}
+          className="max-sm:[--gn-x:12px]!"
           color="#e5f7ff"
           colors={["#e5f7ff", "#87dbff", "#53b8ef"]}
         />
