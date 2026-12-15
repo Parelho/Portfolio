@@ -38,9 +38,9 @@ export default function Contact() {
   return (
     <section aria-labelledby="contact-title" className="px-6 pt-32 pb-16">
       <div className="mx-auto max-w-xl">
-        <h1 id="contact-title" className="text-center text-4xl font-bold sm:text-5xl">
+        <h2 id="contact-title" className="text-center text-4xl font-bold sm:text-5xl">
           Contato
-        </h1>
+        </h2>
 
         {formIsConfigured ? (
           <form onSubmit={handleSubmit} className="mt-8 space-y-4 rounded-2xl border border-white/12 bg-white/4 p-5 sm:p-7">

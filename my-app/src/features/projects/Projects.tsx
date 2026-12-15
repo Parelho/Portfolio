@@ -1,17 +1,50 @@
-const projectGroups = [
+import cubeDesignPhoto from "../../assets/cubedesign.jpeg";
+import wildfirePhoto from "../../assets/wildfire.png";
+
+type Project = {
+  title: string;
+  description: React.ReactNode;
+  image?: string;
+  imageAlt?: string;
+};
+
+type ProjectGroup = {
+  id: string;
+  title: string;
+  projects: Project[];
+};
+
+const projectGroups: ProjectGroup[] = [
   {
     id: "aeroespacial",
     title: "Aeroespacial",
     projects: [
       {
         title: "MauáSat",
-        description:
-          "Liderei a equipe SpaceM no CubeDesign 2026 e desenvolvi a cadeia de processamento das mensagens ADS-B recebidas pelo nanossatélite e retransmitidas via LoRa. Implementei um decodificador em Python, o armazenamento em nuvem e a visualização das trajetórias em um mapa interativo. No TCC, usei regressão Ridge para prever posições de aeronaves e estimei regiões de busca e salvamento a partir da última posição conhecida e do alcance em planeio.",
+        description: (
+          <>
+            Liderei a equipe SpaceM no CubeDesign 2026, competição internacional
+            de nanossatélites realizada na Argentina,{" "}
+            <strong className="font-bold text-white">
+              na qual conquistamos o primeiro lugar.
+            </strong>{" "}
+            Desenvolvi a cadeia de processamento das mensagens ADS-B recebidas
+            pelo nanossatélite e retransmitidas via LoRa. Implementei um
+            decodificador em Python, o armazenamento em nuvem e a visualização
+            das trajetórias em um mapa interativo. Envolvi meu TCC com o projeto e desenvolvi um regressor Ridge
+            para prever posições de aeronaves e estimei regiões de busca e
+            salvamento a partir da última posição conhecida e do alcance em planeio.
+          </>
+        ),
+        image: cubeDesignPhoto,
+        imageAlt: "Equipe SpaceM no CubeDesign 2026",
       },
       {
         title: "Detecção de queimadas",
         description:
           "Desenvolvi e testei modelos YOLO para localizar fogo e fumaça em imagens, com foco no monitoramento ambiental da Amazônia. Usei o conjunto D-Fire nos experimentos e implementei rotinas de treinamento e inferência, além de ferramentas para visualizar as detecções e gerar relatórios ilustrados.",
+        image: wildfirePhoto,
+        imageAlt: "Incêncios detectados pelo YOLO",
       },
       {
         title: "Detecção de garimpo ilegal",
@@ -56,27 +89,61 @@ const projectGroups = [
 
 export default function Projects() {
   return (
-    <section className="px-6 pt-32 pb-16 sm:px-12 md:px-20 lg:px-30">
+    <section
+      aria-labelledby="projects-title"
+      className="px-6 pt-32 pb-16 sm:px-12 md:px-20 lg:px-30"
+    >
       <div className="mx-auto max-w-6xl">
-        <h1 className="text-4xl font-bold sm:text-5xl text-center">Projetos</h1>
+        <h2
+          id="projects-title"
+          className="text-4xl font-bold sm:text-5xl text-center"
+        >
+          Projetos
+        </h2>
+
         <div className="mt-10 space-y-12">
           {projectGroups.map(({ id, title, projects }) => (
             <section key={id} aria-labelledby={id}>
-              <h2 id={id} className="text-2xl font-semibold text-sky-100 sm:text-3xl">
+              <h3
+                id={id}
+                className="text-2xl font-semibold text-sky-100 sm:text-3xl"
+              >
                 {title}
-              </h2>
+              </h3>
+
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                {projects.map(({ title, description }) => (
-                  <article
-                    key={title}
-                    className="rounded-2xl border border-white/12 bg-white/4 p-5 sm:p-6 lg:only:col-span-2"
-                  >
-                    <h3 className="text-xl font-semibold">{title}</h3>
-                    <p className="mt-3 max-w-3xl leading-relaxed text-neutral-300">
-                      {description}
-                    </p>
-                  </article>
-                ))}
+                {projects.map(
+                  ({ title, description, image, imageAlt }) => (
+                    <article
+                      key={title}
+                      className={`rounded-2xl border border-white/12 bg-white/4 p-5 sm:p-6 lg:only:col-span-2 ${image
+                        ? "lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
+                        : ""
+                        }`}
+                    >
+                      <div>
+                        <h4 className="text-xl font-semibold">
+                          {title}
+                        </h4>
+
+                        <p className="mt-3 max-w-3xl leading-relaxed text-neutral-300">
+                          {description}
+                        </p>
+                      </div>
+
+                      {image && (
+                        <div className="flex justify-center">
+                          <img
+                            src={image}
+                            alt={imageAlt ?? title}
+                            className="w-full rounded-xl object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
+                    </article>
+                  )
+                )}
               </div>
             </section>
           ))}
