@@ -69,7 +69,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
       - name: Build portfolio
-        run: npm run build -- --base="${PAGES_BASE_PATH%/}/"
+        run: npm run build -- --base=/
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           VITE_FORMSPREE_FORM_ID: ${{ vars.VITE_FORMSPREE_FORM_ID }}
