@@ -56,22 +56,22 @@ const projectGroups = [
 
 export default function Projects() {
   return (
-    <section className="px-6 pt-32 pb-16 sm:px-12 md:px-20 lg:px-30">
+    <section aria-labelledby="projects-title" className="px-6 pt-32 pb-16 sm:px-12 md:px-20 lg:px-30">
       <div className="mx-auto max-w-6xl">
-        <h1 className="text-4xl font-bold sm:text-5xl text-center">Projetos</h1>
+        <h2 id="projects-title" className="text-4xl font-bold sm:text-5xl text-center">Projetos</h2>
         <div className="mt-10 space-y-12">
           {projectGroups.map(({ id, title, projects }) => (
             <section key={id} aria-labelledby={id}>
-              <h2 id={id} className="text-2xl font-semibold text-sky-100 sm:text-3xl">
+              <h3 id={id} className="text-2xl font-semibold text-sky-100 sm:text-3xl">
                 {title}
-              </h2>
+              </h3>
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
                 {projects.map(({ title, description }) => (
                   <article
                     key={title}
                     className="rounded-2xl border border-white/12 bg-white/4 p-5 sm:p-6 lg:only:col-span-2"
                   >
-                    <h3 className="text-xl font-semibold">{title}</h3>
+                    <h4 className="text-xl font-semibold">{title}</h4>
                     <p className="mt-3 max-w-3xl leading-relaxed text-neutral-300">
                       {description}
                     </p>

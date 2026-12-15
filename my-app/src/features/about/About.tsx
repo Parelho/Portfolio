@@ -2,9 +2,9 @@ import { Link } from "react-router";
 
 export default function About() {
   return (
-    <section className="px-6 pt-32 pb-16 sm:px-12 md:px-20 lg:px-30">
+    <section aria-labelledby="about-title" className="px-6 pt-32 pb-16 sm:px-12 md:px-20 lg:px-30">
       <div className="max-w-3xl">
-        <h1 className="text-4xl font-bold sm:text-5xl">Sobre</h1>
+        <h2 id="about-title" className="text-4xl font-bold sm:text-5xl">Sobre</h2>
         <p className="mt-7 text-xl leading-relaxed sm:text-2xl">
           Sou Vinícius Parelho, desenvolvedor de software e bacharel em Ciência da
           Computação pelo Instituto Mauá de Tecnologia. Trabalho com sistemas

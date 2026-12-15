@@ -49,9 +49,9 @@ export default function Skills() {
   return (
     <section aria-labelledby="skills-title" className="px-6 pt-32 pb-16 sm:px-12 md:px-20 lg:px-30">
       <div className="mx-auto max-w-6xl">
-        <h1 id="skills-title" className="text-center text-4xl font-bold sm:text-5xl">
+        <h2 id="skills-title" className="text-center text-4xl font-bold sm:text-5xl">
           Skills
-        </h1>
+        </h2>
 
         <ul className="mt-8 grid list-none auto-rows-fr grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {skills.map(([name, Icon, color]) => (
